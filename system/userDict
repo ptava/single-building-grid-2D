@@ -1,0 +1,75 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+
+background
+{
+    // Length of cubic cells
+    // be careful about this because we're doing only castellation with snappy
+    cells_scaling   0.1;
+
+    // Domain limit
+    min_x   -0.5;
+    max_x   2.0;
+    min_y   -0.6;
+    max_y   0.6;
+    min_z   0;
+    max_z   1.5; 
+
+    // Lengths
+    length_x   #eval{ ${max_x} - ${min_x} };
+    length_y   #eval{ ${max_y} - ${min_y} };
+    length_z   #eval{ ${max_z} - ${min_z} };
+
+    // Number of cells for each direction
+    Nx  #calc "int(${length_x} / ${cells_scaling})";
+    Ny  #calc "int(${length_y} / ${cells_scaling})";
+    Nz  #calc "int(${length_z} / ${cells_scaling})";
+}
+
+refinement
+{
+    // refinement for wake region
+    r1
+    {
+        min_x   -0.3;
+        max_x   1.4;
+        min_y   -0.4;
+        max_y   0.4;
+        min_z   0.0;
+        max_z   0.5;
+    }
+
+    // refinement around the building block
+    r2
+    {
+        min_x   -0.2;
+        max_x   0.6;
+        min_y   -0.3;
+        max_y   0.3;
+        min_z   0.0;
+        max_z   0.35;
+    }
+
+    // refinement inside the building block
+    r3
+    {
+        min_x   -0.1;
+        max_x   0.1;
+        min_y   -0.1;
+        max_y   0.1;
+        min_z   0.0;
+        max_z   0.25;
+    }
+
+    // y-limit to make 2D slice
+    cut
+    {
+        min_y   -0.02;
+        max_y   0.02;
+    }
+}

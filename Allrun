@@ -1,0 +1,28 @@
+#!/bin/bash
+cd "${0%/*}" || exit                                # Run from this directory
+. ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions        # Tutorial run functions
+#------------------------------------------------------------------------------
+
+# Run applications: create grid
+runApplication blockMesh
+
+# Add year base geometry transformation
+# e.g.:
+# runApplication surfaceTransformPoints \
+#    -scale '(1 1 0.5)' \
+#    -translate '(1 0 0)' \
+#   input.stl \
+#   output.stl
+
+runApplication surfaceFeatureExtract
+runApplication -s cast snappyHexMesh -overwrite
+runApplication -s snappy checkMesh
+
+# For 2D grid
+runApplication -s cut snappyHexMesh -overwrite \
+    -dict system/snappyHexMeshDict.cut
+runApplication transformPoints -scale '(1 0 1)'
+runApplication extrudeMesh
+runApplication -s 2d checkMesh
+    
+#------------------------------------------------------------------------------
